@@ -4,7 +4,7 @@
   // Creator attribution — update facebookUrl & name anytime
   const CREATOR_CONFIG = {
     name: 'Mahim',
-    facebookUrl: 'https://www.facebook.com/'
+    facebookUrl: 'https://www.facebook.com/ayans.fuego'
   };
 
   const CRITERIA = [
