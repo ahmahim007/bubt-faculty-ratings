@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en" data-style="paper">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BUBT Faculty — Structured Ratings</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Left Navigation Rail -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-top">
+        <div class="wordmark">
+          <div class="crest-badge">
+            <img src="assets/bubt-logo.png" alt="BUBT Crest" />
+          </div>
+          <div class="wordmark-stack">
+            <span class="wordmark-title">BUBT Faculty</span>
+            <span class="wordmark-sub">Campus Pulse</span>
+          </div>
+        </div>
+        <p class="wordmark-note">Structured student ratings. Comments disabled.</p>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-label">Departments</div>
+        <div class="dept-list" id="deptList"></div>
+        <div class="sync-btn-stack">
+          <button class="sync-trigger-btn" id="resyncAllBtn">↻ Re-sync All BUBT</button>
+          <button class="sync-trigger-btn" id="openSyncBtn">+ Add Custom URL</button>
+        </div>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-label">Rank / Role</div>
+        <div class="role-list" id="roleList">
+          <button class="nav-item active" data-role="academic">
+            <span>Academic Faculty</span>
+            <span class="nav-count" id="countAcademic">0</span>
+          </button>
+          <button class="nav-item" data-role="professor">
+            <span>Professor / Assoc.</span>
+            <span class="nav-count" id="countProf">0</span>
+          </button>
+          <button class="nav-item" data-role="assistant">
+            <span>Assistant Professor</span>
+            <span class="nav-count" id="countAsst">0</span>
+          </button>
+          <button class="nav-item" data-role="lecturer">
+            <span>Lecturer</span>
+            <span class="nav-count" id="countLect">0</span>
+          </button>
+          <button class="nav-item" data-role="staff">
+            <span>Lab &amp; Office Staff</span>
+            <span class="nav-count" id="countStaff">0</span>
+          </button>
+          <button class="nav-item" data-role="all">
+            <span>Everyone</span>
+            <span class="nav-count" id="countAll">0</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <button class="verify-box" id="openVerifyBtn">
+          <span class="verify-status-dot" id="verifyDot"></span>
+          <span class="verify-copy">
+            <strong id="verifyTitle">Student Email</strong>
+            <span id="verifySub">Click to verify @bubt.edu.bd</span>
+          </span>
+        </button>
+        <div class="source-footnote" id="sourceFootnote">Loading directory...</div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="workspace">
+      <!-- Top Scroll Progress Hairline -->
+      <div class="scroll-progress-track" aria-hidden="true">
+        <div class="scroll-progress-bar" id="scrollProgressBar"></div>
+      </div>
+
+      <!-- Expressive BUBT Campus Masthead (compresses smoothly on scroll) -->
+      <section class="campus-masthead" id="campusMasthead">
+        <div class="masthead-inner">
+          <div class="masthead-brand">
+            <div class="masthead-crest">
+              <img src="assets/bubt-logo.png" alt="BUBT Official Logo" />
+            </div>
+            <div class="masthead-copy">
+              <div class="masthead-kicker">
+                <span class="live-indicator"></span>
+                <span>BANGLADESH UNIVERSITY OF BUSINESS &amp; TECHNOLOGY</span>
+              </div>
+              <h1 class="masthead-title">BUBT Faculty Directory</h1>
+              <p class="masthead-sub">Anonymous structured ratings &amp; vibe tags across all 15 departments — zero open comments.</p>
+            </div>
+          </div>
+
+          <div class="masthead-counters">
+            <div class="m-counter">
+              <strong id="mastheadDeptCount">15</strong>
+              <span>Departments</span>
+            </div>
+            <div class="m-counter">
+              <strong id="mastheadProfileCount">490</strong>
+              <span>Profiles</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="dept-ticker" aria-hidden="true">
+          <div class="ticker-track" id="tickerTrack">
+            <span>CSE</span><span>·</span><span>EEE</span><span>·</span><span>TEXTILE ENG.</span><span>·</span><span>CIVIL ENG.</span><span>·</span><span>DATA SCIENCE</span><span>·</span><span>MANAGEMENT</span><span>·</span><span>ACCOUNTING</span><span>·</span><span>FINANCE</span><span>·</span><span>MARKETING</span><span>·</span><span>ENGLISH</span><span>·</span><span>ECONOMICS</span><span>·</span><span>LAW &amp; JUSTICE</span><span>·</span><span>MATH &amp; STAT</span><span>·</span>
+            <span>CSE</span><span>·</span><span>EEE</span><span>·</span><span>TEXTILE ENG.</span><span>·</span><span>CIVIL ENG.</span><span>·</span><span>DATA SCIENCE</span><span>·</span><span>MANAGEMENT</span><span>·</span><span>ACCOUNTING</span><span>·</span><span>FINANCE</span><span>·</span><span>MARKETING</span><span>·</span><span>ENGLISH</span><span>·</span><span>ECONOMICS</span><span>·</span><span>LAW &amp; JUSTICE</span><span>·</span><span>MATH &amp; STAT</span><span>·</span>
+          </div>
+        </div>
+      </section>
+
+      <header class="toolbar" id="stickyToolbar">
+        <div class="toolbar-left">
+          <div class="sticky-mini-brand" id="stickyMiniBrand" aria-hidden="true">
+            <img src="assets/bubt-logo.png" alt="" />
+            <span>BUBT</span>
+          </div>
+          <div class="search-field">
+            <svg class="search-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <path d="m21 21-4.3-4.3"></path>
+            </svg>
+            <input
+              type="text"
+              id="searchInput"
+              placeholder="Filter by name or code (e.g. MAHB, KNP, SR, Shamim)..."
+              autocomplete="off"
+            />
+            <button class="clear-btn hidden" id="clearSearchBtn" aria-label="Clear search">&times;</button>
+          </div>
+        </div>
+
+        <div class="toolbar-right">
+          <select id="sortSelect" class="control-select" aria-label="Sort faculty">
+            <option value="directory">Order: Directory</option>
+            <option value="rating">Order: Top Rated</option>
+            <option value="mostRated">Order: Most Rated</option>
+            <option value="name">Order: A–Z</option>
+          </select>
+
+          <div class="segmented" role="group" aria-label="Layout view">
+            <button class="seg-btn active" data-view="grid" title="Card view">Grid</button>
+            <button class="seg-btn" data-view="list" title="Compact table view">List</button>
+          </div>
+
+          <div class="segmented style-switcher" role="group" aria-label="Visual UI Style">
+            <button class="seg-btn active" data-ui-style="paper" title="Clean Paper Green">Paper</button>
+            <button class="seg-btn" data-ui-style="zine" title="Bold Gen-Z Neo-Brutal Green">Zine</button>
+            <button class="seg-btn" data-ui-style="ink" title="Minimal Dark Studio">Ink</button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Active Context Strip -->
+      <div class="context-bar">
+        <div class="context-left">
+          <h2 class="context-title" id="contextTitle">CSE Faculty</h2>
+          <span class="context-meta" id="contextMeta">Syncing from bubt.edu.bd...</span>
+        </div>
+        <div class="context-right">
+          <label class="toggle-rated">
+            <input type="checkbox" id="ratedOnlyCheck" />
+            <span>Rated only</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Faculty Directory Container -->
+      <main class="directory-wrap" id="directoryWrap">
+        <div class="loading-row" id="loadingState">Fetching live faculty directory from bubt.edu.bd...</div>
+        <div class="faculty-grid" id="facultyContainer"></div>
+        <div class="empty-box hidden" id="emptyState">
+          <p>No faculty members match this filter.</p>
+          <button class="btn-outline" id="resetFilterBtn">Clear filters</button>
+        </div>
+      </main>
+
+      <!-- Clean Creator Footer -->
+      <footer class="site-footer">
+        <div class="footer-left">
+          <img src="assets/bubt-logo.png" alt="BUBT" class="footer-crest" />
+          <span>Independent student directory · Auto-synced from bubt.edu.bd</span>
+        </div>
+        <div class="footer-right">
+          <span class="footer-label">Controlled by</span>
+          <a id="creatorFacebookLink" class="fb-pill" href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M22 12.06C22 6.5 17.52 2 12 2S2 6.5 2 12.06c0 5.02 3.66 9.18 8.44 9.94v-7.03H7.9v-2.91h2.54V9.85c0-2.52 1.49-3.91 3.78-3.91 1.09 0 2.24.2 2.24.2v2.47h-1.26c-1.24 0-1.63.78-1.63 1.57v1.88h2.78l-.44 2.91h-2.34V22c4.78-.76 8.43-4.92 8.43-9.94z"/>
+            </svg>
+            <span id="creatorNameLabel">Mahim</span>
+            <span class="fb-arrow">↗</span>
+          </a>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Right Slide-Over Drawer for Faculty Profile & Structured Rating -->
+  <div class="drawer-backdrop hidden" id="drawerBackdrop">
+    <aside class="drawer" id="facultyDrawer" role="dialog" aria-modal="true" aria-labelledby="drawerName">
+      <div class="drawer-head">
+        <div class="drawer-prof">
+          <div class="drawer-avatar" id="drawerAvatar"></div>
+          <div class="drawer-prof-meta">
+            <div class="drawer-code-row">
+              <span class="mono-code" id="drawerCode">CODE</span>
+              <span class="dept-tag" id="drawerDept">CSE</span>
+            </div>
+            <h2 id="drawerName">Faculty Name</h2>
+            <div class="drawer-role" id="drawerRole">Designation</div>
+          </div>
+        </div>
+        <button class="close-x" id="closeDrawerBtn" aria-label="Close panel">&times;</button>
+      </div>
+
+      <div class="drawer-tabs">
+        <button class="dtab active" data-dtab="summary">Summary</button>
+        <button class="dtab" data-dtab="rate">Rate Faculty</button>
+        <a class="dtab-link" id="drawerProfileLink" href="#" target="_blank" rel="noopener">Official Page ↗</a>
+      </div>
+
+      <div class="drawer-body">
+        <!-- Summary Panel -->
+        <div id="panelSummary"></div>
+
+        <!-- Structured Rating Form (No text comments, Requires Student Verification) -->
+        <div id="rateGateBox" class="verify-gate-box hidden">
+          <h4>BUBT Student Email Required</h4>
+          <p>Only verified BUBT students can submit faculty ratings (1 anonymous rating per faculty). Verify your official <code>@bubt.edu.bd</code> email with a 6-digit code to unlock rating.</p>
+          <button type="button" class="btn-solid" id="gateVerifyBtn">Verify BUBT Email</button>
+        </div>
+
+        <form id="rateForm" class="rate-form hidden">
+          <div class="rule-strip">
+            No open comment box. Only anonymous 1–5 scores and preset tags are recorded.
+          </div>
+
+          <div class="criteria-list" id="criteriaList"></div>
+
+          <div class="form-section">
+            <div class="section-label">Would you take their course again?</div>
+            <div class="binary-group">
+              <button type="button" class="bin-btn active" data-take="yes">Yes, would take again</button>
+              <button type="button" class="bin-btn" data-take="no">No, prefer someone else</button>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <div class="section-label-row">
+              <span class="section-label">Select up to 3 tags</span>
+              <span class="mono-small" id="tagCountText">0/3</span>
+            </div>
+            <div class="tag-grid" id="tagGrid"></div>
+          </div>
+
+          <div class="rate-submit-bar">
+            <button type="submit" class="btn-solid" id="submitRateBtn">Submit Anonymous Rating</button>
+          </div>
+        </form>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Sync BUBT Department URL Modal -->
+  <div class="dialog-backdrop hidden" id="syncDialog">
+    <div class="dialog-box">
+      <div class="dialog-head">
+        <h3>Sync University Department URL</h3>
+        <button class="close-x" data-close="syncDialog" aria-label="Close">&times;</button>
+      </div>
+      <p class="dialog-desc">
+        Paste any BUBT department faculty page URL to pull live profiles directly from <code>bubt.edu.bd</code>. Existing student ratings are preserved.
+      </p>
+
+      <form id="syncForm" class="dialog-form">
+        <label class="input-label" for="syncUrlInput">Department Faculty URL</label>
+        <input
+          type="url"
+          id="syncUrlInput"
+          placeholder="https://bubt.edu.bd/department/department-of-management/faculty"
+          required
+        />
+        <div class="quick-links">
+          <span class="quick-label">Quick BUBT departments:</span>
+          <div class="quick-row">
+            <button type="button" class="quick-chip" data-url="https://bubt.edu.bd/department/department-of-management/faculty">BBA / Management</button>
+            <button type="button" class="quick-chip" data-url="https://bubt.edu.bd/department/department-of-english/faculty">English</button>
+            <button type="button" class="quick-chip" data-url="https://bubt.edu.bd/department/department-of-economics/faculty">Economics</button>
+            <button type="button" class="quick-chip" data-url="https://bubt.edu.bd/department/department-of-law-justice/faculty">Law &amp; Justice</button>
+            <button type="button" class="quick-chip" data-url="https://bubt.edu.bd/department/department-of-mathematics-statistics/faculty">Math &amp; Stat</button>
+          </div>
+        </div>
+        <div class="sync-feedback hidden" id="syncFeedback"></div>
+        <div class="dialog-actions">
+          <button type="button" class="btn-outline" data-close="syncDialog">Cancel</button>
+          <button type="submit" class="btn-solid" id="syncSubmitBtn">Fetch &amp; Sync Live</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Student Email OTP Verification Dialog -->
+  <div class="dialog-backdrop hidden" id="verifyDialog">
+    <div class="dialog-box">
+      <div class="dialog-head">
+        <h3>Verify BUBT Student Email</h3>
+        <button class="close-x" data-close="verifyDialog" aria-label="Close">&times;</button>
+      </div>
+      <p class="dialog-desc">
+        Only official <code>@bubt.edu.bd</code> emails receive a 6-digit verification code. Your email is hashed server-side so every rating stays 100% anonymous.
+      </p>
+
+      <!-- Step 1: Official Email -->
+      <form id="verifyStep1Form" class="dialog-form">
+        <label class="input-label" for="emailInput">Official BUBT Email</label>
+        <input type="email" id="emailInput" placeholder="yourname@cse.bubt.edu.bd or @bubt.edu.bd" required />
+
+        <div class="sync-feedback hidden" id="verifyErrorBox"></div>
+
+        <div class="dialog-actions">
+          <button type="button" class="btn-outline hidden" id="disconnectEmailBtn">Sign Out</button>
+          <button type="submit" class="btn-solid" id="sendOtpBtn">Send 6-Digit Code</button>
+        </div>
+      </form>
+
+      <!-- Step 2: Enter 6-Digit OTP -->
+      <form id="verifyStep2Form" class="dialog-form hidden">
+        <div class="sync-feedback" id="otpPreviewBanner"></div>
+
+        <label class="input-label" for="otpInput">Enter 6-Digit Verification Code</label>
+        <input type="text" id="otpInput" inputmode="numeric" maxlength="6" placeholder="123456" required />
+
+        <div class="sync-feedback hidden" id="verifyOtpErrorBox"></div>
+
+        <div class="dialog-actions">
+          <button type="button" class="btn-outline" id="backToStep1Btn">Back</button>
+          <button type="submit" class="btn-solid" id="confirmOtpBtn">Verify &amp; Unlock Rating</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast-bar" id="toastBar" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

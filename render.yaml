@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: bubt-faculty-ratings
+    runtime: python
+    buildCommand: ""
+    startCommand: python3 server.py
+    envVars:
+      - key: RENDER
+        value: "true"
+      - key: AUTO_SYNC_INTERVAL
+        value: "21600"
